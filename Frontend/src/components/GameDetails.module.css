@@ -236,3 +236,23 @@
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+
+.loginPrompt {
+  background-color: var(--bg-card);
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--bg-input);
+  margin-bottom: 2.5rem;
+  color: var(--text-secondary);
+}
+
+.loginLink {
+  color: var(--accent-green);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.loginLink:hover {
+  text-decoration: underline;
+}
