@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Float, Text, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Float, Text, DateTime, ForeignKey, Boolean
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -13,6 +13,7 @@ class User(Base):
     hashed_password = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     reviews = relationship("Review", back_populates="author")
+    comments = relationship("Comment", back_populates="author")
 
 class Review(Base):
     __tablename__ = "reviews"
@@ -22,7 +23,26 @@ class Review(Base):
     game_name = Column(String, nullable=False)
     username = Column(String, nullable=False, default="Anonymous Gamer")
     rating = Column(Float, nullable=False)  # 0.5 to 5.0 stars
+    title = Column(String(120), nullable=True)
+    platform = Column(String(50), nullable=True)
+    play_status = Column(String(20), nullable=False, default="completed")
+    contains_spoilers = Column(Boolean, nullable=False, default=False)
     review_text = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     author = relationship("User", back_populates="reviews")
+    comments = relationship("Comment", back_populates="review", cascade="all, delete-orphan")
+    
+
+class Comment(Base):
+    __tablename__ = "comments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    content = Column(Text, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+    review_id = Column(Integer, ForeignKey("reviews.id"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+
+    review = relationship("Review", back_populates="comments")
+    author = relationship("User", back_populates="comments")

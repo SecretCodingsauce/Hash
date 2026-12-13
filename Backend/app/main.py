@@ -144,6 +144,10 @@ def create_review(review: schemas.ReviewCreate,
     new_review = models.Review(
         igdb_game_id=review.igdb_game_id,
         game_name=review.game_name,
+        title=review.title,
+        platform=review.platform,
+        play_status=review.play_status,
+        contains_spoilers=review.contains_spoilers,
         user_id=current_user.id,
         rating=review.rating,
         review_text=review.review_text,
@@ -169,3 +173,50 @@ def get_game_reviews(game_id: int, db: Session = Depends(get_db)):
         .all()
     )
     return reviews
+
+
+
+@app.get("/api/reviews/{review_id}", response_model=schemas.ReviewResponse)
+def get_single_review(review_id: int, db: Session = Depends(get_db)):
+    review = db.query(models.Review).filter(models.Review.id == review_id).first()
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+    return review
+
+@app.get("/api/reviews/{review_id}/comments", response_model=list[schemas.CommentResponse])
+def get_review_comments(review_id: int, db: Session = Depends(get_db)):
+    # Verify the review exists first
+    review = db.query(models.Review).filter(models.Review.id == review_id).first()
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+
+    comments = (
+        db.query(models.Comment)
+        .filter(models.Comment.review_id == review_id)
+        .order_by(models.Comment.created_at.asc())  # Oldest first for discussion flow
+        .all()
+    )
+    return comments
+
+@app.post("/api/reviews/{review_id}/comments", response_model=schemas.CommentResponse, status_code=status.HTTP_201_CREATED)
+def create_review_comment(
+    review_id: int,
+    comment: schemas.CommentCreate,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    review = db.query(models.Review).filter(models.Review.id == review_id).first()
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+
+    new_comment = models.Comment(
+        content=comment.content,
+        review_id=review_id,
+        user_id=current_user.id
+    )
+
+    db.add(new_comment)
+    db.commit()
+    db.refresh(new_comment)
+
+    return new_comment
