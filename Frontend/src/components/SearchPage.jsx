@@ -33,7 +33,7 @@ function SearchPage() {
   return (
     <div className={styles.container}>
       
-        <h1 className={styles.title}>🎮 GameBoxd</h1>
+        <h1 className={styles.title}>🎮 Hash</h1>
 
         {/* Search Form */}
         <form onSubmit={handleSearch} className={styles.searchForm}>

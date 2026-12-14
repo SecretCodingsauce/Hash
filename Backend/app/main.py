@@ -220,3 +220,31 @@ def create_review_comment(
     db.refresh(new_comment)
 
     return new_comment
+
+
+
+@app.put("/api/reviews/{review_id}", response_model=schemas.ReviewResponse)
+def update_review(
+    review_id: int,
+    updated_data: schemas.ReviewCreate,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    review = db.query(models.Review).filter(models.Review.id == review_id).first()
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+
+    # Security check: ensure the logged-in user owns this review
+    if review.user_id != current_user.id:
+        raise HTTPException(status_code=403, detail="You can only edit your own reviews")
+
+    review.title = updated_data.title
+    review.platform = updated_data.platform
+    review.play_status = updated_data.play_status
+    review.contains_spoilers = updated_data.contains_spoilers
+    review.rating = updated_data.rating
+    review.review_text = updated_data.review_text
+
+    db.commit()
+    db.refresh(review)
+    return review

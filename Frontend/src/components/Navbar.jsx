@@ -9,7 +9,7 @@ function Navbar() {
     <nav className={styles.navbar}>
       <div className={styles.navContent}>
         <Link to="/" className={styles.brand}>
-          🎮 GameBoxd
+          🎮 Hash
         </Link>
 
         <div className={styles.navLinks}>

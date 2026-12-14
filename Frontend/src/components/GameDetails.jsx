@@ -14,11 +14,11 @@ function GameDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Review Form state (no username state needed anymore!)
-  const [rating, setRating] = useState("5.0");
-  const [reviewText, setReviewText] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState(null);
+  // // Review Form state (no username state needed anymore!)
+  // const [rating, setRating] = useState("5.0");
+  // const [reviewText, setReviewText] = useState("");
+  // const [submitting, setSubmitting] = useState(false);
+  // const [formError, setFormError] = useState(null);
 
   // Fetch game details AND existing reviews in parallel
   useEffect(() => {
@@ -42,31 +42,6 @@ function GameDetailsPage() {
     fetchPageData();
   }, [gameId]);
 
-  const handleReviewSubmit = async (e) => {
-    e.preventDefault();
-    setSubmitting(true);
-    setFormError(null);
-
-    try {
-      // api.js automatically attaches your "Authorization: Bearer <token>" header!
-      const response = await api.post("/api/reviews", {
-        igdb_game_id: Number(gameId),
-        game_name: game.name,
-        rating: parseFloat(rating),
-        review_text: reviewText.trim() || null,
-      });
-
-      // Add the newly created review (including nested author) to the top of the list
-      setReviews((prevReviews) => [response.data, ...prevReviews]);
-      setReviewText("");
-    } catch (err) {
-      setFormError(err.response?.data?.detail || "Failed to submit review.");
-      console.error(err);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   if (loading) return <div className={styles.statusMessage}>Loading game details...</div>;
   if (error) return <div className={styles.errorMessage}>{error}</div>;
   if (!game) return null;
@@ -76,6 +51,9 @@ function GameDetailsPage() {
     : "TBA";
 
   const developer = game.involved_companies?.find((c) => c.developer)?.company?.name;
+
+   const userReview = user ? reviews.find((r) => r.author.id === user.id) : null;
+   const otherReviews = user ? reviews.filter((r) => r.author.id !== user.id) : reviews;
 
   return (
     <div className={styles.container}>
@@ -122,75 +100,99 @@ function GameDetailsPage() {
 
       {/* Bottom Reviews & Logging Section */}
       <div className={styles.reviewsSection}>
-        <h2 className={styles.sectionTitle}>Review This Game</h2>
+        <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle} style={{ margin: 0 }}>
+          Reviews ({reviews.length})</h2>
 
         {user ? (
-          <form onSubmit={handleReviewSubmit} className={styles.reviewForm}>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>
-                Logged in as <strong>@{user.username}</strong> — Rating
-              </label>
-              <select
-                value={rating}
-                onChange={(e) => setRating(e.target.value)}
-                className={styles.select}
-              >
-                <option value="5.0">★★★★★ (5.0)</option>
-                <option value="4.5">★★★★½ (4.5)</option>
-                <option value="4.0">★★★★ (4.0)</option>
-                <option value="3.5">★★★½ (3.5)</option>
-                <option value="3.0">★★★ (3.0)</option>
-                <option value="2.5">★★½ (2.5)</option>
-                <option value="2.0">★★ (2.0)</option>
-                <option value="1.5">★½ (1.5)</option>
-                <option value="1.0">★ (1.0)</option>
-                <option value="0.5">½ (0.5)</option>
-              </select>
+          !userReview && (
+              <Link to={`/game/${gameId}/review`} className={styles.leaveReviewBtn}>
+                + Leave a Review
+              </Link>
+            )
+          ) : (
+            <Link to="/login" className={styles.loginLink}>
+              Log in to leave a review
+            </Link>
+          )}
+        </div>
+
+        {userReview && (
+          <div className={styles.userPinnedBox}>
+            <div className={styles.pinnedHeader}>
+              <span className={styles.pinnedLabel}>Your Review</span>
+              <Link to={`/game/${gameId}/review`} className={styles.editBtn}>
+                Edit Review
+              </Link>
             </div>
 
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Review (Optional)</label>
-              <textarea
-                value={reviewText}
-                onChange={(e) => setReviewText(e.target.value)}
-                placeholder="Write your thoughts on the gameplay, story, or soundtrack..."
-                className={styles.textarea}
-              />
+            <div className={styles.reviewHeader}>
+              <span className={styles.reviewerName}>@{userReview.author.username}</span>
+              <span className={styles.ratingBadge}>★ {userReview.rating.toFixed(1)} / 5.0</span>
             </div>
 
-            {formError && <p className={styles.errorMessage}>{formError}</p>}
+            {userReview.title && <h3 className={styles.reviewTitle}>{userReview.title}</h3>}
 
-            <button type="submit" disabled={submitting} className={styles.submitButton}>
-              {submitting ? "sending..." : "Add Review"}
-            </button>
-          </form>
-        ) : (
-          <div className={styles.loginPrompt}>
-            <Link to="/login" className={styles.loginLink}>Log in</Link> or{" "}
-            <Link to="/signup" className={styles.loginLink}>sign up</Link> to review this game.
+            <div className={styles.metaBadges}>
+              <span className={styles.statusBadge}>{userReview.play_status}</span>
+              {userReview.platform && (
+                <span className={styles.platformBadge}>{userReview.platform}</span>
+              )}
+              {userReview.contains_spoilers && (
+                <span className={styles.spoilerBadge}>⚠ Spoilers</span>
+              )}
+            </div>
+
+            {userReview.review_text && <p className={styles.reviewBody}>{userReview.review_text}</p>}
+
+            <div className={styles.reviewFooter}>
+              <span className={styles.reviewDate}>
+                Logged on {new Date(userReview.created_at).toLocaleDateString()}
+              </span>
+              <Link to={`/review/${userReview.id}`} className={styles.readMoreLink}>
+                View discussion →
+              </Link>
+            </div>
           </div>
         )}
 
-        {/* Community Reviews List */}
-
-        {reviews.length === 0 ? (
-          <p className={styles.statusMessage}>No reviews yet. Be the first to log this game!</p>
+        {otherReviews.length === 0 && !userReview ? (
+          <p className={styles.statusMessage}>No reviews yet. Be the first to review this game!</p>
         ) : (
           <div className={styles.reviewList}>
-            {reviews.map((rev) => (
-              <div key={rev.id} className={styles.reviewCard}>
-                <div className={styles.reviewHeader}>
-                  <span className={styles.reviewerName}>@{rev.author.username}</span>
-                  <span className={styles.ratingBadge}>★ {rev.rating.toFixed(1)} / 5.0</span>
+            {otherReviews.map((rev) => (
+              <Link key={rev.id} to={`/review/${rev.id}`} className={styles.reviewCardLink}>
+                <div className={styles.reviewCard}>
+                  <div className={styles.reviewHeader}>
+                    <span className={styles.reviewerName}>@{rev.author.username}</span>
+                    <span className={styles.ratingBadge}>★ {rev.rating.toFixed(1)} / 5.0</span>
+                  </div>
+
+                  {rev.title && <h3 className={styles.reviewTitle}>{rev.title}</h3>}
+
+                  <div className={styles.metaBadges}>
+                    <span className={styles.statusBadge}>{rev.play_status}</span>
+                    {rev.platform && <span className={styles.platformBadge}>{rev.platform}</span>}
+                    {rev.contains_spoilers && (
+                      <span className={styles.spoilerBadge}>⚠ Spoilers</span>
+                    )}
+                  </div>
+                   {rev.review_text && !rev.contains_spoilers && (
+                    <p className={styles.reviewBody}>{rev.review_text}</p>
+                  )}
+
+                  <div className={styles.reviewFooter}>
+                    <span className={styles.reviewDate}>
+                      Logged on {new Date(rev.created_at).toLocaleDateString()}
+                    </span>
+                    <span className={styles.readMoreLink}>View full review & discussion →</span>
+                  </div>
                 </div>
-                {rev.review_text && <p className={styles.reviewBody}>{rev.review_text}</p>}
-                <span className={styles.reviewDate}>
-                   {new Date(rev.created_at).toLocaleDateString()}
-                </span>
-              </div>
+              </Link>
             ))}
           </div>
         )}
+          
       </div>
     </div>
   );
