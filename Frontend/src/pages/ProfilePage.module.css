@@ -1,0 +1,174 @@
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.statusMessage {
+  padding: 2rem;
+  color: var(--text-muted);
+}
+
+.errorMessage {
+  padding: 2rem;
+  color: var(--error-red);
+}
+
+/* --- Profile Header Card --- */
+.profileHeader {
+  background-color: var(--bg-card);
+  border: 1px solid var(--bg-input);
+  border-radius: 8px;
+  padding: 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.username {
+  margin: 0 0 0.35rem 0;
+  font-size: 2rem;
+}
+
+.joinedDate {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.statsRow {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.statBox {
+  background-color: var(--bg-input);
+  padding: 0.85rem 1.4rem;
+  border-radius: 6px;
+  text-align: center;
+  min-width: 110px;
+}
+
+.statValue {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--accent-green);
+}
+
+.statLabel {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* --- User's Reviews Feed --- */
+.sectionTitle {
+  font-size: 1.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.reviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.reviewCard {
+  background-color: var(--bg-card);
+  border: 1px solid var(--bg-input);
+  border-radius: 8px;
+  padding: 1.25rem;
+  transition: border-color 0.2s ease;
+}
+
+.reviewCard:hover {
+  border-color: var(--accent-green);
+}
+
+.cardTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.gameLink {
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: var(--accent-green);
+  text-decoration: none;
+}
+
+.gameLink:hover {
+  text-decoration: underline;
+}
+
+.ratingBadge {
+  color: var(--accent-green);
+  font-weight: bold;
+}
+
+.reviewTitle {
+  margin: 0.35rem 0;
+  font-size: 1.05rem;
+}
+
+.metaBadges {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.5rem 0;
+}
+
+.statusBadge,
+.platformBadge,
+.spoilerBadge {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.statusBadge {
+  background-color: var(--bg-input);
+  color: var(--text-secondary);
+}
+
+.platformBadge {
+  background-color: #1b2838;
+  color: #66c0f4;
+}
+
+.spoilerBadge {
+  background-color: rgba(255, 107, 107, 0.15);
+  color: var(--error-red);
+}
+
+.reviewBody {
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0.6rem 0;
+  white-space: pre-wrap;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.discussionLink {
+  color: var(--accent-green);
+  text-decoration: none;
+  font-weight: 600;
+}
