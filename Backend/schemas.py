@@ -10,7 +10,6 @@ class UserCreate(BaseModel):
 class UserResponse(BaseModel):
     id: int
     username: str
-    email: EmailStr
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -50,3 +49,12 @@ class CommentResponse(BaseModel):
     author: UserResponse
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserProfileResponse(BaseModel):
+    id: int
+    username: str
+    created_at: datetime
+    total_reviews: int
+    karma: int  # Total likes earned on reviews + comments
+    reviews: list[ReviewResponse]

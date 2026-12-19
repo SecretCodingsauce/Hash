@@ -124,3 +124,59 @@ def update_review(
     db.commit()
     db.refresh(review)
     return review
+
+# review likes and comment likes endpoints
+
+@router.post("/reviews/{review_id}/like")
+def toggle_review_like(
+    review_id: int,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    review = db.query(models.Review).filter(models.Review.id == review_id).first()
+    if not review:
+        raise HTTPException(status_code=404, detail="Review not found")
+
+    existing_like = db.query(models.ReviewLike).filter(
+        models.ReviewLike.user_id == current_user.id,
+        models.ReviewLike.review_id == review_id
+    ).first()
+
+    if existing_like:
+        db.delete(existing_like)
+        db.commit()
+        liked = False
+    else:
+        db.add(models.ReviewLike(user_id=current_user.id, review_id=review_id))
+        db.commit()
+        liked = True
+
+    total_likes = db.query(models.ReviewLike).filter(models.ReviewLike.review_id == review_id).count()
+    return {"liked": liked, "total_likes": total_likes}
+
+@router.post("/comments/{comment_id}/like")
+def toggle_comment_like(
+    comment_id: int,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    comment = db.query(models.Comment).filter(models.Comment.id == comment_id).first()
+    if not comment:
+        raise HTTPException(status_code=404, detail="Comment not found")
+
+    existing_like = db.query(models.CommentLike).filter(
+        models.CommentLike.user_id == current_user.id,
+        models.CommentLike.comment_id == comment_id
+    ).first()
+
+    if existing_like:
+        db.delete(existing_like)
+        db.commit()
+        liked = False
+    else:
+        db.add(models.CommentLike(user_id=current_user.id, comment_id=comment_id))
+        db.commit()
+        liked = True
+
+    total_likes = db.query(models.CommentLike).filter(models.CommentLike.comment_id == comment_id).count()
+    return {"liked": liked, "total_likes": total_likes}
