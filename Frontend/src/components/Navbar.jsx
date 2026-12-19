@@ -15,7 +15,9 @@ function Navbar() {
         <div className={styles.navLinks}>
           {user ? (
             <>
-              <span className={styles.username}>@{user.username}</span>
+              <Link to={`/profile/${user.username}`} className={styles.username} style={{ textDecoration: "none" }}>
+            @{user.username}
+              </Link>
               <button onClick={logoutUser} className={styles.logoutBtn}>
                 Log Out
               </button>
