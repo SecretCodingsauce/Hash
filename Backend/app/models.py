@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, Float, Text, DateTime, ForeignKey, Boolean
+from sqlalchemy import Column, Integer, String, Float, Text, DateTime, ForeignKey, Boolean, UniqueConstraint
 from sqlalchemy.orm import relationship
 from app.database import Base
 
@@ -21,7 +21,6 @@ class Review(Base):
     id = Column(Integer, primary_key=True, index=True)
     igdb_game_id = Column(Integer, nullable=False, index=True)
     game_name = Column(String, nullable=False)
-    username = Column(String, nullable=False, default="Anonymous Gamer")
     rating = Column(Float, nullable=False)  # 0.5 to 5.0 stars
     title = Column(String(120), nullable=True)
     platform = Column(String(50), nullable=True)
@@ -32,6 +31,7 @@ class Review(Base):
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     author = relationship("User", back_populates="reviews")
     comments = relationship("Comment", back_populates="review", cascade="all, delete-orphan")
+    likes = relationship("ReviewLike", back_populates="review", cascade="all, delete-orphan")
     
 
 class Comment(Base):
@@ -46,3 +46,24 @@ class Comment(Base):
 
     review = relationship("Review", back_populates="comments")
     author = relationship("User", back_populates="comments")
+    likes = relationship("CommentLike", back_populates="comment", cascade="all, delete-orphan")
+
+class ReviewLike(Base):
+    __tablename__ = "review_likes"
+    __table_args__ = (UniqueConstraint("user_id", "review_id", name="uq_user_review_like"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    review_id = Column(Integer, ForeignKey("reviews.id"), nullable=False, index=True)
+
+    review = relationship("Review", back_populates="likes")
+
+class CommentLike(Base):
+    __tablename__ = "comment_likes"
+    __table_args__ = (UniqueConstraint("user_id", "comment_id", name="uq_user_comment_like"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    comment_id = Column(Integer, ForeignKey("comments.id"), nullable=False, index=True)
+
+    comment = relationship("Comment", back_populates="likes")
