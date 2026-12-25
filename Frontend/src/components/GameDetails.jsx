@@ -14,13 +14,18 @@ function GameDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // // Review Form state (no username state needed anymore!)
-  // const [rating, setRating] = useState("5.0");
-  // const [reviewText, setReviewText] = useState("");
-  // const [submitting, setSubmitting] = useState(false);
-  // const [formError, setFormError] = useState(null);
+  const handleDeletePinnedReview = async () => {
+  if (!userReview) return;
+  if (!window.confirm("Are you sure you want to delete your review?")) return;
 
-  // Fetch game details AND existing reviews in parallel
+  try {
+    await api.delete(`/api/reviews/${userReview.id}`);
+    setReviews((prev) => prev.filter((r) => r.id !== userReview.id));
+  } catch (err) {
+    alert(err.response?.data?.detail || "Failed to delete review.");
+  }
+};
+
   useEffect(() => {
     const fetchPageData = async () => {
       setLoading(true);
@@ -121,9 +126,14 @@ function GameDetailsPage() {
           <div className={styles.userPinnedBox}>
             <div className={styles.pinnedHeader}>
               <span className={styles.pinnedLabel}>Your Review</span>
-              <Link to={`/game/${gameId}/review`} className={styles.editBtn}>
-                Edit Review
-              </Link>
+             <div className={styles.actionGroup}>
+    <Link to={`/game/${gameId}/review`} className={styles.editBtn}>
+      Edit Review
+    </Link>
+    <button onClick={handleDeletePinnedReview} className={styles.deleteBtn}>
+      Delete
+    </button>
+  </div>
             </div>
 
             <div className={styles.reviewHeader}>
