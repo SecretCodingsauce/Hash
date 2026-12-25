@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import styles from "./ReviewDetailsPage.module.css";
@@ -7,6 +7,39 @@ import styles from "./ReviewDetailsPage.module.css";
 function ReviewDetailsPage() {
   const { reviewId } = useParams();
   const { user } = useAuth();
+
+   const handleDeleteReview = async () => {
+    // 1. Ask for confirmation before deleting
+    const confirmed = window.confirm("Are you sure you want to delete this review?");
+    if (!confirmed) return;
+
+    try {
+      // 2. Tell FastAPI to delete the review from PostgreSQL
+      await api.delete(`/api/reviews/${reviewId}`);
+
+      // 3. Send the user back to the game's page (since this review no longer exists!)
+      navigate(`game/${review.igdb_game_id}`);
+    } catch (err) {
+      alert(err.response?.data?.detail || "Failed to delete review.");
+    }
+  };
+
+   const handleDeleteComment = async (commentId) => {
+    const confirmed = window.confirm("Delete this comment?");
+    if (!confirmed) return;
+
+    try {
+      // 1. Tell FastAPI to delete this specific comment
+      await api.delete(`/api/comments/${commentId}`);
+
+      // 2. Remove it from our React 'comments' list so it disappears immediately
+      setComments((prevComments) =>
+        prevComments.filter((comment) => comment.id !== commentId)
+      );
+    } catch (err) {
+      alert(err.response?.data?.detail || "Failed to delete comment.");
+    }
+  };
 
   const [review, setReview] = useState(null);
   const [comments, setComments] = useState([]);
@@ -90,8 +123,14 @@ function ReviewDetailsPage() {
               {new Date(review.created_at).toLocaleDateString()}
             </p>
           </div>
-
+          <div className={styles.actionGroup}>
           <span className={styles.ratingBadge}>★ {review.rating.toFixed(1)} / 5.0</span>
+           {user && user.id === review.author.id && (
+              <button onClick={handleDeleteReview} className={styles.deleteBtn}>
+                Delete Review
+              </button>
+            )}
+        </div>
         </div>
 
         {review.title && <h1 className={styles.reviewTitle}>{review.title}</h1>}
@@ -155,6 +194,14 @@ function ReviewDetailsPage() {
                   <span className={styles.commentDate}>
                     {new Date(comment.created_at).toLocaleDateString()}
                   </span>
+                  {user && user.id === comment.author.id && (
+                      <button
+                        onClick={() => handleDeleteComment(comment.id)}
+                        className={styles.deleteBtn}
+                      >
+                        Delete
+                      </button>
+                    )}
                 </div>
                 <p className={styles.commentContent}>{comment.content}</p>
               </div>

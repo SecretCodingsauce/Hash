@@ -7,6 +7,7 @@ import ReviewFormPage from "./pages/ReviewFormPage";
 import ReviewDetailsPage from "./pages/ReviewDetailsPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
+import ProfilePage from "./pages/ProfilePage";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
           <Route path="/review/:reviewId" element={<ReviewDetailsPage />} />          
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/profile/:username" element={<ProfilePage />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
