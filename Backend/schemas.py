@@ -35,6 +35,8 @@ class ReviewResponse(ReviewCreate):
     id: int
     created_at: datetime
     author: UserResponse
+    total_likes: int = 0
+    user_has_liked: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -48,6 +50,8 @@ class CommentResponse(BaseModel):
     created_at: datetime
     review_id: int
     author: UserResponse
+    total_likes: int = 0
+    user_has_liked: bool = False
 
     model_config = ConfigDict(from_attributes=True)
 

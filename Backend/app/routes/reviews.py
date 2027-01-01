@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException, Depends, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from auth_utils import get_current_user
+from auth_utils import get_current_user, get_optional_user
 import app.models as models
 import schemas
 
@@ -53,14 +53,26 @@ def get_game_reviews(game_id: int, db: Session = Depends(get_db)):
 
 
 @router.get("/reviews/{review_id}", response_model=schemas.ReviewResponse)
-def get_single_review(review_id: int, db: Session = Depends(get_db)):
+def get_single_review(
+    review_id: int,
+    current_user: models.User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db)):
     review = db.query(models.Review).filter(models.Review.id == review_id).first()
+   
     if not review:
         raise HTTPException(status_code=404, detail="Review not found")
+    
+    review.total_likes = len(review.likes)
+    review.user_has_liked = (
+        any(like.user_id == current_user.id for like in review.likes)
+        if current_user else False
+    )
     return review
 
 @router.get("/reviews/{review_id}/comments", response_model=list[schemas.CommentResponse])
-def get_review_comments(review_id: int, db: Session = Depends(get_db)):
+def get_review_comments(review_id: int,
+                        current_user: models.User | None = Depends(get_optional_user),
+                        db: Session = Depends(get_db)):
     # Verify the review exists first
     review = db.query(models.Review).filter(models.Review.id == review_id).first()
     if not review:
@@ -72,6 +84,13 @@ def get_review_comments(review_id: int, db: Session = Depends(get_db)):
         .order_by(models.Comment.created_at.asc())  # Oldest first for discussion flow
         .all()
     )
+    for c in comments:
+        c.total_likes = len(c.likes)
+        c.user_has_liked = (
+            any(like.user_id == current_user.id for like in c.likes)
+            if current_user else False
+        )
+
     return comments
 
 @router.post("/reviews/{review_id}/comments", response_model=schemas.CommentResponse, status_code=status.HTTP_201_CREATED)
