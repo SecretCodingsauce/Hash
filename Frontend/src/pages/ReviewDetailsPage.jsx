@@ -41,6 +41,42 @@ function ReviewDetailsPage() {
     }
   };
 
+  const handleToggleReviewLike = async () => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    try {
+      const res = await api.post(`/api/reviews/${reviewId}/like`);
+      setReview((prev) => ({
+        ...prev,
+        user_has_liked: res.data.liked,
+        total_likes: res.data.total_likes,
+      }));
+    } catch (err) {
+      console.error("Failed to toggle review like:", err);
+    }
+  };
+
+  const handleToggleCommentLike = async (commentId) => {
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+    try {
+      const res = await api.post(`/api/comments/${commentId}/like`);
+      setComments((prev) =>
+        prev.map((c) =>
+          c.id === commentId
+            ? { ...c, user_has_liked: res.data.liked, total_likes: res.data.total_likes }
+            : c
+        )
+      );
+    } catch (err) {
+      console.error("Failed to toggle comment like:", err);
+    }
+  };
+
   const [review, setReview] = useState(null);
   const [comments, setComments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -124,12 +160,14 @@ function ReviewDetailsPage() {
             </p>
           </div>
           <div className={styles.actionGroup}>
+
           <span className={styles.ratingBadge}>★ {review.rating.toFixed(1)} / 5.0</span>
            {user && user.id === review.author.id && (
               <button onClick={handleDeleteReview} className={styles.deleteBtn}>
                 Delete Review
               </button>
             )}
+            
         </div>
         </div>
 
@@ -155,6 +193,15 @@ function ReviewDetailsPage() {
         ) : (
           <p className={styles.noText}>Rated without written review.</p>
         )}
+        <div className={styles.articleFooter}>
+  <button
+    onClick={handleToggleReviewLike}
+    className={`${styles.likeBtn} ${review.user_has_liked ? styles.likeBtnActive : ""}`}
+  >
+    {review.user_has_liked ? "♥" : "♡"} {review.total_likes} {review.total_likes === 1 ? "Like" : "Likes"}
+  </button>
+</div>
+
       </article>
 
       {/* Discussion / Comments Section */}
@@ -191,18 +238,29 @@ function ReviewDetailsPage() {
               <div key={comment.id} className={styles.commentCard}>
                 <div className={styles.commentHeader}>
                   <span className={styles.commentAuthor}>@{comment.author.username}</span>
-                  <span className={styles.commentDate}>
-                    {new Date(comment.created_at).toLocaleDateString()}
-                  </span>
-                  {user && user.id === comment.author.id && (
-                      <button
-                        onClick={() => handleDeleteComment(comment.id)}
-                        className={styles.deleteBtn}
-                      >
-                        Delete
-                      </button>
-                    )}
-                </div>
+                  <div className={styles.actionGroup}>
+    <span className={styles.commentDate}>
+      {new Date(comment.created_at).toLocaleDateString()}
+    </span>
+
+    <button
+      onClick={() => handleToggleCommentLike(comment.id)}
+      className={`${styles.likeBtn} ${comment.user_has_liked ? styles.likeBtnActive : ""}`}
+    >
+      {comment.user_has_liked ? "♥" : "♡"} {comment.total_likes}
+    </button>
+
+    {user && user.id === comment.author.id && (
+      <button
+        onClick={() => handleDeleteComment(comment.id)}
+        className={styles.deleteBtn}
+      >
+        Delete
+      </button>
+    )}
+  </div>
+                  
+  </div>
                 <p className={styles.commentContent}>{comment.content}</p>
               </div>
             ))}
